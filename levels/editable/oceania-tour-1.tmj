@@ -68,15 +68,17 @@
         }, 
         {
          "id":11,
-         "name":"geography",
-         "type":"imagelayer",
          "image":"geography-OC.svg",
+         "imageheight":840,
+         "imagewidth":1080,
          "locked":true,
+         "name":"geography",
          "opacity":1,
+         "type":"imagelayer",
          "visible":true,
          "x":0,
          "y":0
-        },
+        }, 
         {
          "draworder":"topdown",
          "id":5,
@@ -105,6 +107,18 @@
                  "width":40,
                  "x":840,
                  "y":600
+                }, 
+                {
+                 "height":40,
+                 "id":100,
+                 "name":"PNG",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":40,
+                 "x":600,
+                 "y":240
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -141,6 +155,18 @@
                  "width":40,
                  "x":680,
                  "y":280
+                }, 
+                {
+                 "height":40,
+                 "id":101,
+                 "name":"PNG",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":40,
+                 "x":720,
+                 "y":600
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -172,7 +198,7 @@
          "y":0
         }],
  "nextlayerid":100,
- "nextobjectid":100,
+ "nextobjectid":102,
  "orientation":"orthogonal",
  "properties":[
         {
