@@ -14,7 +14,10 @@ it can sit behind a puzzle rather than direct the player's pace.
 Effects distinguish walking, pushing, blocked movement, delivering a flag,
 completing a board, undo, restart, and an accepted hint. A delivery replaces the
 push cue; the final delivery uses the completion cue instead. Undoing back onto a
-goal does not celebrate it again. There are no sound-based penalties; optional Speedrun timing is independent of audio.
+goal does not celebrate it again. When a legal finish is at most three moves
+away, the first two notes of the existing completion cue play. The last two
+notes play only on a win, continuing seamlessly on a fast finish. Leaving the
+near-win position, undoing, restarting, or hiding the page cancels the preview. There are no sound-based penalties; optional Speedrun timing is independent of audio.
 
 The dialogue and Options/Pause/Credits overlays lower music to 45% of its selected
 level without restarting the tune. Effects have their own gain and stay independent.

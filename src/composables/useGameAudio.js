@@ -37,6 +37,7 @@ export function useGameAudio (saved) {
     musicVolume,
     sfxVolume,
     play: player.play,
+    cancelPreview: player.cancelPreview,
     stopEffects: player.stopEffects,
     setQuiet: player.setQuiet
   }

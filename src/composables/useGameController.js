@@ -10,6 +10,7 @@ import { useMinimumMoves } from './useMinimumMoves.js'
 import { useAssistance } from './useAssistance.js'
 import { useGameAudio } from './useGameAudio.js'
 import { movementSound } from '../audio/score.js'
+import { nearCompletion } from '../core/near-completion.js'
 import { normalizeCode, puzzleDate, isPlanningCode } from '../core/seed.js'
 import { CHALLENGES, challengeSettings, challengeName } from '../core/challenge.js'
 import { storyCode, storyIndex, storyGuidance, STORY_COUNT } from '../content/regions.js'
@@ -347,8 +348,17 @@ ${error.name}: ${error.message}`
       return
     }
 
-    // Only accepted actions are audible; snapshots restored by undo must not celebrate old deliveries.
-    audio.play(movementSound(level.value, previousState, state.value))
+    // A short legal finish must be proved from the exact player position, even when walking.
+    // A bounded local search responds before the next input, unlike an asynchronous worker.
+    const cue = movementSound(level.value, previousState, state.value)
+    if (solved.value) {
+      audio.play(cue)
+    } else if (nearCompletion(level.value, state.value)) {
+      if (!audio.play('near-complete')) audio.play(cue)
+    } else {
+      audio.cancelPreview()
+      audio.play(cue)
+    }
 
     notice.value = ''
     fallbackText.value = ''
@@ -674,7 +684,10 @@ ${error.name}: ${error.message}`
   // Dialogue and menus need reading space, but the music loop should not restart on every panel change.
   watch([panel, dialogue.scene], ([panelName, scene]) => {
     audio.setQuiet(Boolean(panelName || scene))
-    if (panelName || scene) pressedKeys.clear()
+    if (panelName || scene) {
+      pressedKeys.clear()
+      audio.cancelPreview()
+    }
   })
 
   // Audio choices share the existing save so they survive reloads without erasing story progress.

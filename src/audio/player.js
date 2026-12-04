@@ -31,6 +31,7 @@ export function createAudioPlayer (initial) {
   let timer = null
   let beat = 0
   let nextBeat = 0
+  let previewAt = null
 
   const voices = new Set()
   const lastPlayed = new Map()
@@ -54,9 +55,9 @@ export function createAudioPlayer (initial) {
     voices.delete(voice)
   }
 
-  function stopVoices (channel) {
+  function stopVoices (channel, filter = () => true) {
     for (const voice of voices) {
-      if (channel && voice.channel !== channel) continue
+      if ((channel && voice.channel !== channel) || !filter(voice)) continue
 
       // Stop future scheduled tones as well as audible ones, so hiding a tab cannot queue a stale fanfare.
       try {
@@ -78,6 +79,12 @@ export function createAudioPlayer (initial) {
   function stopEffects () {
     stopVoices('effects')
     lastPlayed.clear()
+    previewAt = null
+  }
+
+  function cancelPreview () {
+    previewAt = null
+    stopVoices('effects', voice => voice.cue === 'near-complete')
   }
 
   function suspend () {
@@ -109,12 +116,12 @@ export function createAudioPlayer (initial) {
     setBusVolume(effectsBus, effectsLevel)
   }
 
-  function tone (channel, at, { note, endNote, duration, volume, type = 'sine' }) {
+  function tone (channel, at, { note, endNote, duration, volume, type = 'sine' }, cue = null) {
     if (voices.size >= MAX_VOICES) return
 
     const oscillator = context.createOscillator()
     const envelope = context.createGain()
-    const voice = { channel, oscillator, envelope }
+    const voice = { channel, oscillator, envelope, cue }
     voices.add(voice)
     oscillator.onended = () => removeVoice(voice)
 
@@ -291,19 +298,39 @@ export function createAudioPlayer (initial) {
   }
 
   function play (name) {
-    const cue = Object.hasOwn(SOUND_CUES, name) ? SOUND_CUES[name] : null
+    const complete = SOUND_CUES.complete
+    const cue = name === 'near-complete'
+      ? complete.slice(0, 2)
+      : Object.hasOwn(SOUND_CUES, name) ? SOUND_CUES[name] : null
     if (!cue || !allowed() || !wantsEffects() || context?.state !== 'running') return false
 
     const now = context.currentTime
-    const interval = name === 'blocked' ? 0.18 : 0.07
+    if (name === 'near-complete' && previewAt !== null) return false
+    const interval = name === 'near-complete' ? 1.5 : name === 'blocked' ? 0.18 : 0.07
     if (now - (lastPlayed.get(name) ?? -Infinity) < interval) return false
 
     try {
-      // Completion replaces any still-playing push, while undo/restart cancels an obsolete success sound.
+      // Keep the opening notes alive on a fast finish, and schedule the tail on the same audio clock.
+      if (name === 'complete' && previewAt !== null) {
+        const tail = complete.slice(2)
+        const offset = tail[0].offset ?? 0
+        const start = Math.max(now, previewAt + offset)
+        stopVoices('effects', voice => voice.cue !== 'near-complete')
+        previewAt = null
+        lastPlayed.set(name, now)
+        for (const note of tail) tone('effects', start + (note.offset ?? 0) - offset, note, name)
+        return true
+      }
+
+      // Undo/restart cancels an obsolete preview; ordinary movement leaves it intact.
       if (['complete', 'undo', 'restart'].includes(name)) stopEffects()
+      if (name === 'near-complete') {
+        stopVoices('effects')
+        previewAt = now
+      }
 
       lastPlayed.set(name, now)
-      for (const note of cue) tone('effects', now + (note.offset ?? 0), note)
+      for (const note of cue) tone('effects', now + (note.offset ?? 0), note, name)
       return true
     } catch {
       stopEffects()
@@ -341,5 +368,5 @@ export function createAudioPlayer (initial) {
     }
   }
 
-  return { unlock, configure, play, stopEffects, setHidden, setQuiet, dispose }
+  return { unlock, configure, play, cancelPreview, stopEffects, setHidden, setQuiet, dispose }
 }
