@@ -1,5 +1,6 @@
 {
   "en": {
+    "minimumMoves": "You finished in the fewest moves possible!",
     "startAgain": "Start again",
     "confirmStoryRestart": "Start the journey again? Your current story progress and run time will be reset.",
     "help": "Help",
@@ -149,6 +150,7 @@
     "prototypeOriginalLink": "Check out the original game's website!"
   },
   "pt-BR": {
+    "minimumMoves": "Você terminou com o menor número de movimentos possível!",
     "startAgain": "Começar de novo",
     "confirmStoryRestart": "Começar a viagem de novo? O progresso e o tempo atuais da história serão apagados.",
     "help": "Ajuda",
@@ -298,6 +300,7 @@
     "prototypeOriginalLink": "Confira o site do jogo original!"
   },
   "es": {
+    "minimumMoves": "¡Terminaste con la menor cantidad de movimientos posible!",
     "startAgain": "Empezar de nuevo",
     "confirmStoryRestart": "¿Empezar el viaje de nuevo? Se borrarán el progreso y el tiempo actuales de la historia.",
     "help": "Ayuda",

@@ -25,6 +25,7 @@ const props = defineProps({
   timerText: { type: String, default: '' },
   totals: { type: Object, default: () => ({ levels: 0, moves: 0 }) },
   storyFinished: Boolean,
+  minimumMoves: Boolean,
   panelOpen: Boolean,
   reducedMotion: Boolean
 })
@@ -373,7 +374,12 @@ onBeforeUnmount(() => {
       </nav>
     </Transition>
     <span class="sr-only" aria-live="polite">{{ description }}</span>
-    <LevelClear v-if="phase === 'clear'" :text="t('levelClear')" :reduced-motion="reducedMotion" />
+    <LevelClear
+      v-if="phase === 'clear'"
+      :text="t('levelClear')"
+      :detail="minimumMoves ? t('minimumMoves') : ''"
+      :reduced-motion="reducedMotion"
+    />
     <OverlayDialog v-if="showVictory" :label="t(resultTitle)" @dismiss="victoryOpen = false">
       <div v-if="!game.chapter" class="victory-flags">
         <FlagIcon v-for="goal in game.level.goals" :key="goal.country" :country="goal.country" />
@@ -387,6 +393,9 @@ onBeforeUnmount(() => {
       <p class="result-message">
         {{ game.chapter ? t('journeyCompleteDesc') : resultDate === utcDay()
           ? t('dailyCompleteDesc') : t('archiveCompleteDesc') }}
+      </p>
+      <p v-if="!game.chapter && minimumMoves" class="result-progress" role="status">
+        {{ t('minimumMoves') }}
       </p>
       <p v-if="game.chapter" class="result-progress">
         {{ t(totals.levels === STORY_COUNT ? 'journeyTotals' : 'journeyPartialTotals', totals.levels) }}

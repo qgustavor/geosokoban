@@ -6,6 +6,7 @@ import { shareResult } from '../core/share.js'
 import { useStoryDialogue } from './useStoryDialogue.js'
 import { resumeStory } from '../content/story.js'
 import { useSession } from './useSession.js'
+import { useMinimumMoves } from './useMinimumMoves.js'
 import { useAssistance } from './useAssistance.js'
 import { useGameAudio } from './useGameAudio.js'
 import { movementSound } from '../audio/score.js'
@@ -98,6 +99,7 @@ export function useGameController () {
 
   const game = useSession({ reducedMotion: () => reducedMotion.value })
   const { level, state, chapter, solved } = game
+  const minimumMoves = useMinimumMoves(level, state, solved)
   const session = reactive(game)
   const help = reactive(useAssistance(level, state, () => {
     assisted.value = true
@@ -190,9 +192,11 @@ export function useGameController () {
     panel.value = ''
     dialogue.cancel()
     audio.stopEffects()
+    minimumMoves.stop()
 
     try {
       if (!await game.start(code)) return false
+      minimumMoves.start()
 
       // Reset discoveries and assistance only after the replacement board is ready.
       if (storyIndex(code)) {
@@ -275,6 +279,8 @@ ${error.name}: ${error.message}`
 
     // A cancelled direct link has no matching board to show at its current URL.
     if (view.value === 'puzzle' && route.params.code !== activeCode.value) router.replace({ name: 'home' })
+
+    if (view.value === 'puzzle' && route.params.code === activeCode.value) minimumMoves.resume()
 
     nextTick(() => {
       if (view.value === 'puzzle') focusBoard()
@@ -633,6 +639,7 @@ ${error.name}: ${error.message}`
     notice.value = ''
 
     if (route.name !== 'puzzle') {
+      minimumMoves.stop()
       dialogue.cancel()
       boardTransitioning.value = false
       return
@@ -652,6 +659,7 @@ ${error.name}: ${error.message}`
 
     // A guidance-only URL change must not restart the current puzzle or discard its history.
     if (activeCode.value === code) {
+      minimumMoves.resume()
       if (pendingStory.value && pendingStory.value === code) {
         playAfterStory(code)
       }
@@ -761,6 +769,7 @@ ${error.name}: ${error.message}`
     activeCode,
     failure,
     session,
+    minimumMoves: minimumMoves.minimum,
     help,
     resumeCode,
     hasStoryProgress,

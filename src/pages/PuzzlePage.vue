@@ -10,6 +10,7 @@ const app = useGameContext()
   <PlayView
     v-if="app.activeCode && !app.failure"
     :game="app.session"
+    :minimum-moves="app.minimumMoves"
     :help="app.help"
     :t="app.t"
     :name="app.name"

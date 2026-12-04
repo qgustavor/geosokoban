@@ -5,6 +5,7 @@ import { clearLetterWords, CLEAR_LETTER_POP_MS, CLEAR_FADE_MS } from '../core/cl
 
 const props = defineProps({
   text: { type: String, required: true },
+  detail: { type: String, default: '' },
   reducedMotion: Boolean
 })
 
@@ -39,6 +40,9 @@ const timing = {
         >{{ letter.character }}</span>
       </span>
     </div>
+    <p v-if="detail" class="clear-detail">
+      {{ detail }}
+    </p>
   </div>
 </template>
 
@@ -53,6 +57,18 @@ const timing = {
   pointer-events: none;
   animation: clear-banner-away var(--clear-fade) ease-in both;
   animation-delay: calc(var(--clear-duration) - var(--clear-fade));
+}
+
+.clear-detail {
+  width: fit-content;
+  max-width: 100%;
+  margin: 14px auto 0;
+  padding: 8px 14px;
+  border-radius: var(--radius-button);
+  background: var(--color-dialog-bg);
+  color: var(--color-text);
+  text-align: center;
+  font-weight: var(--font-weight-strong);
 }
 
 .clear-title {
