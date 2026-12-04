@@ -34,7 +34,7 @@ function changeDay (offset) {
   const day = shiftDay(archiveDate.value, offset)
   if (isAvailableDay(day, today.value)) archiveDate.value = day
 }
-const symbols = ['arrow-up-right', 'clock', 'shuffle']
+const symbols = { story: 'book-open', daily: 'calendar-day', archive: 'archive' }
 const finished = computed(() => new Set(props.completed.filter(code => storyIndex(code))))
 const nextStop = computed(() => storyStop(storyIndex(props.resumeCode)))
 // Count chapters from the explicit itinerary rather than from every map available to daily play.
@@ -73,7 +73,7 @@ function play () {
       <fieldset class="mode-grid" aria-describedby="mode-description">
         <legend>{{ t('gameMode') }}</legend>
         <label
-          v-for="(choice, index) in modes"
+          v-for="choice in modes"
           :key="choice"
           class="choice-card mode-card"
           :class="{ active: mode === choice }"
@@ -86,7 +86,7 @@ function play () {
             class="sr-only"
             @change="$emit('mode', choice)"
           >
-          <ControlIcon class="mode-symbol" :name="symbols[index]" />
+          <ControlIcon class="mode-symbol" :name="symbols[choice]" />
           <strong>{{ t(choice) }}</strong>
         </label>
       </fieldset>
