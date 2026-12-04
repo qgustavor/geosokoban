@@ -1,5 +1,10 @@
 {
   "en": {
+    "help": "Help",
+    "howToPlay": "How to play",
+    "helpTouch": "Swipe to move the player.",
+    "helpKeyboard": "Use the arrow keys to move the player.",
+    "helpGoal": "Push each flag to its country.",
     "audio": "Audio",
     "music": "Music",
     "soundEffects": "Sound effects",
@@ -142,6 +147,11 @@
     "prototypeOriginalLink": "Check out the original game's website!"
   },
   "pt-BR": {
+    "help": "Ajuda",
+    "howToPlay": "Como jogar",
+    "helpTouch": "Deslize na tela para mover o jogador.",
+    "helpKeyboard": "Use as setas do teclado para mover o jogador.",
+    "helpGoal": "Empurre cada bandeira até seu país.",
     "audio": "Áudio",
     "music": "Música",
     "soundEffects": "Efeitos sonoros",
@@ -284,6 +294,11 @@
     "prototypeOriginalLink": "Confira o site do jogo original!"
   },
   "es": {
+    "help": "Ayuda",
+    "howToPlay": "Cómo jugar",
+    "helpTouch": "Desliza sobre la pantalla para mover al jugador.",
+    "helpKeyboard": "Usa las flechas del teclado para mover al jugador.",
+    "helpGoal": "Empuja cada bandera hasta su país.",
     "audio": "Audio",
     "music": "Música",
     "soundEffects": "Efectos de sonido",

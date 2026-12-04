@@ -28,6 +28,7 @@ const app = useGameContext()
     @panel="app.showPanel"
     @key="app.key"
     @step="app.step"
+    @input-mode="app.noteBoardInput"
     @undo="app.undo"
     @restart="app.restart"
     @inspect="app.inspect"

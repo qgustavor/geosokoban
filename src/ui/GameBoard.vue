@@ -23,7 +23,7 @@ const props = defineProps({
   overlay: { type: Object, default: () => ({ boxId: null, pushes: [], route: [] }) }
 })
 
-const emit = defineEmits(['inspect', 'key', 'destination', 'step', 'overview'])
+const emit = defineEmits(['inspect', 'key', 'destination', 'step', 'overview', 'inputMode'])
 const board = ref(null)
 const stage = ref(null)
 // The initial size supplies a viewport before the first ResizeObserver notification.
@@ -122,6 +122,7 @@ function capturePointers () {
 
 function pointerDown (event) {
   if (event.button !== 0 || event.target.closest('button')) return
+  emit('inputMode', event.pointerType)
   const { x, y } = point(event)
   input.down(event.pointerId, x, y)
   capturePointers()

@@ -26,6 +26,9 @@ provide(gameContext, app)
       </button>
       <span class="prototype-badge">{{ app.t('prototype') }}</span>
       <div class="header-tools">
+        <button class="quiet" :disabled="app.session.loading" @click="app.showPanel('help')">
+          {{ app.t('help') }}
+        </button>
         <button class="quiet" :disabled="app.session.loading" @click="app.showPanel('options')">
           {{ app.t('options') }}
         </button>
@@ -98,6 +101,9 @@ provide(gameContext, app)
         <button class="button primary" @click="app.closePanel">
           {{ app.t('resume') }}
         </button>
+        <button class="button secondary" @click="app.showPanel('help')">
+          {{ app.t('help') }}
+        </button>
         <button class="button secondary" @click="app.showPanel('options')">
           {{ app.t('options') }}
         </button>
@@ -106,6 +112,13 @@ provide(gameContext, app)
         </button>
         <button class="button secondary" @click="app.home">
           {{ app.t('returnMenu') }}
+        </button>
+      </div>
+      <div v-else-if="app.panel === 'help'" class="pause-actions">
+        <h2>{{ app.t('howToPlay') }}</h2>
+        <p>{{ app.t(app.inputMode === 'touch' ? 'helpTouch' : 'helpKeyboard') }} {{ app.t('helpGoal') }}</p>
+        <button class="button primary" @click="app.closePanel">
+          {{ app.t('back') }}
         </button>
       </div>
       <OptionsView

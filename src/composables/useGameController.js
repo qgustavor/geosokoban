@@ -48,6 +48,26 @@ export function useGameController () {
   const dialogue = useStoryDialogue(locale)
   const reduced = ref(saved.reduced)
   const panel = ref('')
+  const inputMode = ref(window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard')
+  let boardInputMode = ''
+
+  function notePointer (event) {
+    if (!boardInputMode && panel.value !== 'help') {
+      inputMode.value = ['touch', 'pen'].includes(event.pointerType) ? 'touch' : 'keyboard'
+    }
+  }
+
+  function noteKeyboard (event) {
+    if (!boardInputMode && panel.value !== 'help' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      inputMode.value = 'keyboard'
+    }
+  }
+
+  function noteBoardInput (kind) {
+    // Menu clicks must not override the last way the player interacted with the board.
+    boardInputMode = ['touch', 'pen'].includes(kind) ? 'touch' : 'keyboard'
+    inputMode.value = boardInputMode
+  }
   const pageActive = ref(import.meta.env.DEV || (!document.hidden && document.hasFocus()))
   const awayPause = ref(false)
   const pressedKeys = new Set()
@@ -276,7 +296,7 @@ ${error.name}: ${error.message}`
 
   function showPanel (name) {
     if (dialogue.scene.value || game.loading.value || boardTransitioning.value) return
-    if (!['pause', 'options', 'credits'].includes(name)) return
+    if (!['pause', 'options', 'credits', 'help'].includes(name)) return
 
     panel.value = name
   }
@@ -399,6 +419,7 @@ ${error.name}: ${error.message}`
     const direction = keys[event.key] ?? keys[event.key.toLowerCase()]
 
     if (direction) {
+      noteBoardInput('keyboard')
       event.preventDefault()
       step(direction)
     } else if (event.key.toLowerCase() === 'z') {
@@ -669,6 +690,8 @@ ${error.name}: ${error.message}`
     window.addEventListener('blur', pageActivityChanged)
     window.addEventListener('focus', pageActivityChanged)
     window.addEventListener('keyup', releaseKey)
+    window.addEventListener('pointerdown', notePointer, true)
+    window.addEventListener('keydown', noteKeyboard, true)
     document.addEventListener('visibilitychange', pageActivityChanged)
     pageActivityChanged()
   })
@@ -693,6 +716,8 @@ ${error.name}: ${error.message}`
     window.removeEventListener('blur', pageActivityChanged)
     window.removeEventListener('focus', pageActivityChanged)
     window.removeEventListener('keyup', releaseKey)
+    window.removeEventListener('pointerdown', notePointer, true)
+    window.removeEventListener('keydown', noteKeyboard, true)
     document.removeEventListener('visibilitychange', pageActivityChanged)
   })
 
@@ -707,6 +732,8 @@ ${error.name}: ${error.message}`
     completed,
     reduced,
     panel,
+    inputMode,
+    noteBoardInput,
     guidance,
     mode,
     challenge,

@@ -30,7 +30,7 @@ const props = defineProps({
 })
 const emit = defineEmits([
   'home', 'key', 'step', 'undo', 'restart', 'inspect', 'destination', 'reveal',
-  'next', 'share', 'copy', 'dismissShare', 'panel', 'transition'
+  'next', 'share', 'copy', 'dismissShare', 'panel', 'transition', 'inputMode'
 ])
 
 const board = ref(null)
@@ -257,6 +257,7 @@ onBeforeUnmount(() => {
         @overview="isOverview = $event"
         @key="boardKey"
         @step="$emit('step', $event)"
+        @input-mode="$emit('inputMode', $event)"
         @inspect="inspect"
         @destination="$emit('destination', $event)"
       />
