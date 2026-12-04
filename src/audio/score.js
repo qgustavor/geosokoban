@@ -29,6 +29,10 @@ export const SOUND_CUES = {
     { note: 84, offset: 0.43, duration: 0.65, volume: 0.16 }
   ],
   detour: [{ note: 53, endNote: 49, duration: 0.25, volume: 0.15, type: 'triangle' }],
+  deadlock: [
+    { note: 58, duration: 0.16, volume: 0.19, type: 'triangle' },
+    { note: 52, endNote: 48, offset: 0.13, duration: 0.32, volume: 0.19, type: 'triangle' }
+  ],
   undo: [{ note: 67, endNote: 60, duration: 0.15, volume: 0.18 }],
   restart: [
     { note: 67, duration: 0.12, volume: 0.16 },

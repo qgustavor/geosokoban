@@ -102,16 +102,25 @@ export function useGameController () {
   const { level, state, chapter, solved } = game
   const minimumMoves = useMinimumMoves(level, state, solved)
   const session = reactive(game)
+  function canPlayPuzzleFeedback () {
+    return pageActive.value && !awayPause.value && !panel.value && !dialogue.scene.value &&
+      !game.loading.value && !boardTransitioning.value && !solved.value && !failure.value &&
+      view.value === 'puzzle' && activeCode.value === route.params.code
+  }
+
   const help = reactive(useAssistance(level, state, () => {
     assisted.value = true
     audio.play('hint')
-  }, () => {
-    if (!pageActive.value || awayPause.value || panel.value || dialogue.scene.value ||
-      game.loading.value || boardTransitioning.value || solved.value || failure.value ||
-      view.value !== 'puzzle' || activeCode.value !== route.params.code) return false
+  }, () => canPlayPuzzleFeedback() && audio.play('detour')))
 
-    return audio.play('detour')
-  }))
+  // Batch synchronous checks with the move that caused them. Do not replay a cue
+  // when a still-stuck board is rechecked or when an inactive board is revisited.
+  watch(() => help.confirmedDeadlock, stuck => {
+    if (stuck && help.warning && canPlayPuzzleFeedback()) {
+      audio.cancelPreview()
+      audio.play('deadlock')
+    }
+  })
 
   // Keep the country code visible when neither a localized nor an English name is available.
   const name = country => countries[country]?.names[locale.value] ?? countries[country]?.names.en ?? country

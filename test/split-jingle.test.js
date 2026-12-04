@@ -81,3 +81,21 @@ test('fast and slow wins play only the remaining notes; cancellation restores th
     globalThis.AudioContext = previous
   }
 })
+
+test('deadlock cue schedules two notes and respects the SFX toggle', async () => {
+  const previous = globalThis.AudioContext
+  globalThis.AudioContext = FakeAudioContext
+  const player = createAudioPlayer({ music: false, sfx: true })
+  try {
+    await player.unlock()
+    const context = FakeAudioContext.current
+    assert.equal(player.play('deadlock'), true)
+    assert.deepEqual(context.notes.map(note => note.starts[0]), [0, 0.13])
+    player.configure({ sfx: false })
+    assert.equal(player.play('deadlock'), false)
+    assert.equal(context.notes.length, 2)
+  } finally {
+    player.dispose()
+    globalThis.AudioContext = previous
+  }
+})

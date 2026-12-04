@@ -20,6 +20,8 @@ export function useAssistance (level, state, onAssisted, onDetour = () => false)
   const plan = ref(null)
   const busy = ref(false)
   const warning = ref(false)
+  // Keep the episode across pending/limited rechecks, which do not prove recovery.
+  const confirmedDeadlock = ref(false)
   const unavailable = ref(false)
 
   const cooldownSeconds = ref(0)
@@ -74,7 +76,14 @@ export function useAssistance (level, state, onAssisted, onDetour = () => false)
     onAssisted()
   }
 
+  function reportCheck (status) {
+    warning.value = status === 'unsolvable'
+    if (status === 'unsolvable') confirmedDeadlock.value = true
+    else if (status === 'solved') confirmedDeadlock.value = false
+  }
+
   function acceptSolution (moves) {
+    reportCheck('solved')
     plan.value = makeHintPlan(level.value, state.value, moves)
     busy.value = false
 
@@ -123,7 +132,7 @@ export function useAssistance (level, state, onAssisted, onDetour = () => false)
         // Only a completed unsolvability search warrants a deadlock warning.
         // Running out of work or time means a hint is unavailable, not that the puzzle is lost.
         if (data.status === 'solved') acceptSolution(data.moves)
-        else if (data.status === 'unsolvable') warning.value = true
+        else if (data.status === 'unsolvable') reportCheck(data.status)
         else unavailable.value = true
       }
       hintWorker.onerror = () => {
@@ -159,6 +168,7 @@ export function useAssistance (level, state, onAssisted, onDetour = () => false)
     checksEnabled = false
     cancelCheck()
     warning.value = false
+    confirmedDeadlock.value = false
     pushCost = null
     walkingSearch = null
     detour.reset()
@@ -176,11 +186,14 @@ export function useAssistance (level, state, onAssisted, onDetour = () => false)
     warning.value = false
     pushCost = null
 
-    if (isSolved(level.value, state.value)) return
+    if (isSolved(level.value, state.value)) {
+      reportCheck('solved')
+      return
+    }
 
     // Cheap, definite deadlocks need no worker; uncertain positions get a bounded search.
     if (isDefinitelyStuck(level.value, state.value)) {
-      warning.value = true
+      reportCheck('unsolvable')
       return
     }
 
@@ -194,7 +207,7 @@ export function useAssistance (level, state, onAssisted, onDetour = () => false)
         if (revision !== checkRevision) return
         if (current !== signature(level.value, state.value, walkingSearch)) return
 
-        warning.value = data.status === 'unsolvable'
+        reportCheck(data.status)
         pushCost = certifiedPushCost(data)
         // Unknown/budget-limited positions cannot establish either a detour or solvability.
         if (cueRevision === detourRevision) detour.consider(previousCost, pushCost, warning.value)
@@ -245,6 +258,7 @@ export function useAssistance (level, state, onAssisted, onDetour = () => false)
     plan,
     busy,
     warning,
+    confirmedDeadlock,
     unavailable,
     cooldownSeconds,
     request,
