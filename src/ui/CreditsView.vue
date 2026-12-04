@@ -1,4 +1,5 @@
 <script setup>
+import ControlIcon from './ControlIcon.vue'
 import scenery from '../content/scenery-atlas.json' with { type: 'json' }
 
 defineProps({ t: { type: Function, required: true }, embedded: Boolean })
@@ -8,7 +9,7 @@ defineEmits(['back', 'clearProgress'])
 <template>
   <section class="credits-page" :class="{ embedded }">
     <button class="button secondary" @click="$emit('back')">
-      ← {{ t('back') }}
+      <ControlIcon class="inline-icon" name="arrow-left" /> {{ t('back') }}
     </button>
     <p class="eyebrow">
       GeoSokoban
@@ -20,7 +21,7 @@ defineEmits(['back', 'clearProgress'])
 
     <section>
       <h2>GeoJogos</h2>
-      <a href="https://geojogos.app.br/" target="_blank" rel="noopener noreferrer">{{ t('original') }} ↗</a>
+      <a href="https://geojogos.app.br/" target="_blank" rel="noopener noreferrer">{{ t('original') }} <ControlIcon class="inline-icon" name="arrow-up-right" /></a>
     </section>
 
     <section>

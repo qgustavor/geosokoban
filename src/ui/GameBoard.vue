@@ -342,12 +342,12 @@ defineExpose({
             :y="y(goal.position) + 26"
             class="goal-number"
           >?</text>
-          <text
+          <path
             v-if="delivered(goal)"
-            :x="x(goal.position) + 35"
-            :y="y(goal.position) + 8"
+            :transform="`translate(${x(goal.position) + 27} ${y(goal.position) + 2})`"
+            d="m0 4 3 3 7-7"
             class="delivered-mark"
-          >✓</text>
+          />
         </g>
         <polyline v-if="route" :points="route" class="hint-route" />
         <g v-for="(push, index) in overlay.pushes" :key="`push-${index}`" class="push-marker">
@@ -599,8 +599,11 @@ defineExpose({
 }
 
 .delivered-mark {
-  font-size: var(--font-size-lead);
-  fill: var(--art-goal-check);
+  fill: none;
+  stroke: var(--art-goal-check);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .land-tile,

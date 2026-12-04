@@ -1,4 +1,5 @@
 <script setup>
+import ControlIcon from './ControlIcon.vue'
 import { computed, ref } from 'vue'
 import OverlayDialog from './OverlayDialog.vue'
 import GlobeIcon from './GlobeIcon.vue'
@@ -112,7 +113,7 @@ function key (event) {
           {{ index + 1 }} / {{ scene.lines.length }}
         </span>
         <button class="button primary story-advance" autofocus @click="advance">
-          {{ advanceLabel }} <span aria-hidden="true">→</span>
+          {{ advanceLabel }} <ControlIcon class="inline-icon" name="arrow-right" />
         </button>
       </footer>
     </section>
@@ -309,7 +310,7 @@ function key (event) {
   text-wrap: balance;
 }
 
-.story-advance span {
+.story-advance .inline-icon {
   margin-left: var(--space-2);
 }
 

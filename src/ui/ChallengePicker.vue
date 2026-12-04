@@ -23,7 +23,9 @@ defineEmits(['change'])
           class="sr-only"
           @change="$emit('change', choice)"
         >
-        <span class="difficulty-dots" aria-hidden="true">{{ '●'.repeat(index + 1) }}</span>
+        <span class="difficulty-dots" aria-hidden="true">
+          <span v-for="dot in index + 1" :key="dot" class="difficulty-dot" />
+        </span>
         <strong>{{ t('challenge' + choice) }}</strong>
       </label>
     </div>
@@ -59,9 +61,16 @@ defineEmits(['change'])
 }
 
 .difficulty-dots {
-  font-size: 10px;
-  letter-spacing: 3px;
+  display: flex;
+  gap: 3px;
   color: var(--color-challenge-accent);
+}
+
+.difficulty-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .challenge-card strong {

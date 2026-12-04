@@ -273,7 +273,7 @@ onBeforeUnmount(() => {
       <div class="hud-stats">
         <span class="move-counter">{{ t('moves') }} <b>{{ game.state.moves }}</b></span>
         <span v-if="timerText" class="run-timer" :aria-label="t('speedrun')">
-          ◷ {{ timerText }}
+          <ControlIcon class="inline-icon" name="clock" /> {{ timerText }}
         </span>
       </div>
     </header>

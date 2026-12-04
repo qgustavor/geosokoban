@@ -13,7 +13,7 @@ defineEmits(['dismiss'])
 const directions = computed(() => {
   // The final reveal shows the whole delivery, while earlier stages show only the next segment.
   const records = props.help.stage === 4 ? props.help.plan?.delivery : props.help.plan?.segment
-  return (records ?? []).map(record => props.t(record.direction)).join(' → ')
+  return (records ?? []).map(record => props.t(record.direction)).join(', ')
 })
 
 const requestLabel = computed(() => {

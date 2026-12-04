@@ -1,4 +1,5 @@
 <script setup>
+import ControlIcon from './ControlIcon.vue'
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { challengeSettings, withPlanning } from '../core/challenge.js'
 import { STORY_ITINERARY, storyCode, storyIndex, storyStop, STORY_COUNT } from '../content/regions.js'
@@ -32,7 +33,7 @@ function changeDay (offset) {
   const day = shiftDay(archiveDate.value, offset)
   if (isAvailableDay(day, today.value)) archiveDate.value = day
 }
-const symbols = ['↗', '◷', '⤨']
+const symbols = ['arrow-up-right', 'clock', 'shuffle']
 const finished = computed(() => new Set(props.completed.filter(code => storyIndex(code))))
 const nextStop = computed(() => storyStop(storyIndex(props.resumeCode)))
 // Count chapters from the explicit itinerary rather than from every map available to daily play.
@@ -84,7 +85,7 @@ function play () {
             class="sr-only"
             @change="$emit('mode', choice)"
           >
-          <span class="mode-symbol" aria-hidden="true">{{ symbols[index] }}</span>
+          <ControlIcon class="mode-symbol" :name="symbols[index]" />
           <strong>{{ t(choice) }}</strong>
         </label>
       </fieldset>
@@ -95,7 +96,8 @@ function play () {
         <ol class="tour-stamps">
           <li v-for="tour in tours" :key="tour.number" :class="{ complete: tour.completed === tour.total }">
             <span class="tour-number" aria-hidden="true">
-              {{ tour.completed === tour.total ? '✓' : tour.number }}
+              <ControlIcon v-if="tour.completed === tour.total" name="check" />
+              <template v-else>{{ tour.number }}</template>
             </span>
             <div>
               <strong>{{ t('tourLabel', { n: tour.number }) }}</strong>
@@ -116,7 +118,7 @@ function play () {
             :disabled="!validDate || !isAvailableDay(shiftDay(archiveDate, -1), today)"
             @click="changeDay(-1)"
           >
-            ←
+            <ControlIcon class="inline-icon" name="arrow-left" />
           </button>
           <input
             id="archive-date"
@@ -132,7 +134,7 @@ function play () {
             :disabled="!validDate || archiveDate >= today"
             @click="changeDay(1)"
           >
-            →
+            <ControlIcon class="inline-icon" name="arrow-right" />
           </button>
         </div>
       </div>
@@ -148,7 +150,7 @@ function play () {
           :disabled="mode === 'archive' && !validDate"
           @click="play"
         >
-          {{ playLabel }} <span aria-hidden="true">→</span>
+          {{ playLabel }} <ControlIcon class="inline-icon" name="arrow-right" />
         </button>
       </div>
     </div>
@@ -347,7 +349,7 @@ function play () {
   text-wrap: balance;
 }
 
-.start-game span {
+.start-game .inline-icon {
   margin-left: var(--space-3);
 }
 
