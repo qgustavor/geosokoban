@@ -585,17 +585,9 @@ ${error.name}: ${error.message}`
   }
 
   function nextPuzzle () {
-    if (game.loading.value || boardTransitioning.value || dialogue.scene.value) return
+    if (game.loading.value || boardTransitioning.value || dialogue.scene.value || !chapter.value || !solved.value) return
 
-    if (chapter.value) {
-      if (!solved.value) return
-
-      playAfterStory(level.value.id)
-      return
-    }
-
-    setMode('archive')
-    router.push({ name: 'home', query: { date: puzzleDate(level.value.id) ?? utcDay() } })
+    playAfterStory(level.value.id)
   }
 
   function startStoryAgain () {
@@ -603,6 +595,21 @@ ${error.name}: ${error.message}`
 
     clearProgress()
     return open(storyCode(1))
+  }
+
+  function retryPuzzle () {
+    if (chapter.value || !solved.value || game.loading.value || boardTransitioning.value || panel.value) return
+
+    audio.stopEffects()
+    game.freshAttempt()
+    updateRun(createRun(activeCode.value, speedrun.value))
+    assisted.value = false
+    revealed.value = []
+    requested.value = ''
+    notice.value = ''
+    fallbackText.value = ''
+    help.clearHint()
+    focusBoard()
   }
 
   function clearProgress () {
@@ -780,6 +787,7 @@ ${error.name}: ${error.message}`
     setMode,
     setChallenge,
     nextPuzzle,
+    retryPuzzle,
     share,
     copyText,
     setBoardTransitioning,

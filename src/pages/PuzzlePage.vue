@@ -35,6 +35,7 @@ const app = useGameContext()
     @destination="app.selectDestination"
     @reveal="app.reveal"
     @next="app.nextPuzzle"
+    @retry-puzzle="app.retryPuzzle"
     @share="app.share"
     @copy="app.copyText($event)"
     @dismiss-share="app.dismissShare"

@@ -98,6 +98,13 @@ export function useSession ({ reducedMotion = () => false } = {}) {
     }
   }
 
+  function freshAttempt () {
+    session = new Session(level.value)
+    update()
+    facing.value = 'down'
+    facingHistory = []
+  }
+
   function step (direction) {
     if (loading.value || solved.value || !session.step(direction)) return false
 
@@ -147,6 +154,7 @@ export function useSession ({ reducedMotion = () => false } = {}) {
     cancel,
     step,
     undo,
-    restart
+    restart,
+    freshAttempt
   }
 }

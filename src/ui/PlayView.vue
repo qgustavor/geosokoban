@@ -30,7 +30,7 @@ const props = defineProps({
 })
 const emit = defineEmits([
   'home', 'key', 'step', 'undo', 'restart', 'inspect', 'destination', 'reveal',
-  'next', 'share', 'copy', 'dismissShare', 'panel', 'transition', 'inputMode'
+  'next', 'retryPuzzle', 'share', 'copy', 'dismissShare', 'panel', 'transition', 'inputMode'
 ])
 
 const board = ref(null)
@@ -401,8 +401,8 @@ onBeforeUnmount(() => {
         <button class="button primary" @click="$emit('share')">
           {{ t('share') }}
         </button>
-        <button v-if="!game.chapter" class="button secondary" @click="$emit('next')">
-          {{ t('exploreArchive') }}
+        <button v-if="!game.chapter" class="button secondary" @click="$emit('retryPuzzle')">
+          {{ t('retry') }}
         </button>
         <button class="button secondary" @click="$emit('home')">
           {{ t('returnMenu') }}
