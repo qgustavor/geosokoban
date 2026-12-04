@@ -106,6 +106,7 @@ export function useGameController () {
 
   // Keep the country code visible when neither a localized nor an English name is available.
   const name = country => countries[country]?.names[locale.value] ?? countries[country]?.names.en ?? country
+  const hasStoryProgress = computed(() => Boolean(storyRun.value || pendingStory.value || completed.value.length))
   const resumeCode = computed(() => resumeStory(completed.value, pendingStory.value))
 
   const canAutoPause = computed(() => view.value === 'puzzle' && activeCode.value === route.params.code &&
@@ -597,6 +598,13 @@ ${error.name}: ${error.message}`
     router.push({ name: 'home', query: { date: puzzleDate(level.value.id) ?? utcDay() } })
   }
 
+  function startStoryAgain () {
+    if (game.loading.value || !window.confirm(t('confirmStoryRestart'))) return
+
+    clearProgress()
+    return open(storyCode(1))
+  }
+
   function clearProgress () {
     completed.value = []
     pendingStory.value = ''
@@ -748,6 +756,8 @@ ${error.name}: ${error.message}`
     session,
     help,
     resumeCode,
+    hasStoryProgress,
+    startStoryAgain,
     storyScene: dialogue.scene,
     finishStory: dialogue.finish,
     clearProgress,

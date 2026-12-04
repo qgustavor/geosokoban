@@ -10,13 +10,14 @@ import ChallengePicker from './ChallengePicker.vue'
 const props = defineProps({
   t: { type: Function, required: true },
   completed: { type: Array, required: true },
+  hasStoryProgress: Boolean,
   resumeCode: { type: String, required: true },
   challenge: { type: String, required: true },
   notice: { type: String, default: '' },
   mode: { type: String, required: true },
   initialDate: { type: String, default: '' }
 })
-const emit = defineEmits(['start', 'challenge', 'mode'])
+const emit = defineEmits(['start', 'startAgain', 'challenge', 'mode'])
 const modes = ['story', 'daily', 'archive']
 const today = ref(utcDay())
 const archiveDate = ref(isAvailableDay(props.initialDate) ? props.initialDate : shiftDay(today.value, -1))
@@ -47,7 +48,7 @@ const playLabel = computed(() => {
   if (props.mode !== 'story') return props.t('playNow')
   if (finished.value.size === STORY_COUNT && storyIndex(props.resumeCode) === 1) return props.t('replayJourney')
 
-  return props.t(finished.value.size ? 'continueJourney' : 'beginJourney')
+  return props.t(props.hasStoryProgress ? 'continueJourney' : 'beginJourney')
 })
 
 function play () {
@@ -145,6 +146,13 @@ function play () {
         @change="$emit('challenge', $event)"
       />
       <div class="departure-footer">
+        <button
+          v-if="mode === 'story' && hasStoryProgress && !(finished.size === STORY_COUNT && storyIndex(resumeCode) === 1)"
+          class="button secondary start-again"
+          @click="$emit('startAgain')"
+        >
+          {{ t('startAgain') }}
+        </button>
         <button
           class="button primary start-game"
           :disabled="mode === 'archive' && !validDate"
@@ -336,6 +344,7 @@ function play () {
 
 .departure-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-5);
@@ -344,7 +353,8 @@ function play () {
   border-top: 1px dashed var(--color-panel-divider);
 }
 
-.start-game {
+.start-game,
+.start-again {
   min-width: 210px;
   text-wrap: balance;
 }
@@ -375,7 +385,8 @@ function play () {
     text-align: center;
   }
 
-  .start-game {
+  .start-game,
+  .start-again {
     width: 100%;
   }
 }

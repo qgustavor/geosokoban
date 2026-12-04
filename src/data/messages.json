@@ -1,5 +1,7 @@
 {
   "en": {
+    "startAgain": "Start again",
+    "confirmStoryRestart": "Start the journey again? Your current story progress and run time will be reset.",
     "help": "Help",
     "howToPlay": "How to play",
     "helpTouch": "Swipe to move the player.",
@@ -147,6 +149,8 @@
     "prototypeOriginalLink": "Check out the original game's website!"
   },
   "pt-BR": {
+    "startAgain": "Começar de novo",
+    "confirmStoryRestart": "Começar a viagem de novo? O progresso e o tempo atuais da história serão apagados.",
     "help": "Ajuda",
     "howToPlay": "Como jogar",
     "helpTouch": "Deslize na tela para mover o jogador.",
@@ -294,6 +298,8 @@
     "prototypeOriginalLink": "Confira o site do jogo original!"
   },
   "es": {
+    "startAgain": "Empezar de nuevo",
+    "confirmStoryRestart": "¿Empezar el viaje de nuevo? Se borrarán el progreso y el tiempo actuales de la historia.",
     "help": "Ayuda",
     "howToPlay": "Cómo jugar",
     "helpTouch": "Desliza sobre la pantalla para mover al jugador.",
