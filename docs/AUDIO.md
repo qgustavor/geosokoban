@@ -17,7 +17,10 @@ push cue; the final delivery uses the completion cue instead. Undoing back onto 
 goal does not celebrate it again. When a legal finish is at most three moves
 away, the first two notes of the existing completion cue play. The last two
 notes play only on a win, continuing seamlessly on a fast finish. Leaving the
-near-win position, undoing, restarting, or hiding the page cancels the preview. There are no sound-based penalties; optional Speedrun timing is independent of audio.
+near-win position, undoing, restarting, or hiding the page cancels the preview. A low detour note may play when the silent solver proves that a push added at
+least ten remaining pushes and the puzzle is still solvable. It is limited to
+once every ten seconds, and unknown or deadlocked positions never trigger it.
+There are no sound-based penalties; optional Speedrun timing is independent of audio.
 
 The dialogue and Options/Pause/Credits overlays lower music to 45% of its selected
 level without restarting the tune. Effects have their own gain and stay independent.
@@ -31,7 +34,7 @@ All existing visual and accessible game feedback remains available with audio of
   melody beats. A `null` melody beat is a rest. Pitch uses MIDI note numbers: 60 is
   middle C and 69 is A4. The last bar loops back to the first.
 - `SOUND_CUES` uses the keys `walk`, `push`, `blocked`, `delivery`, `complete`,
-  `undo`, `restart`, and `hint`. Each note has a pitch, duration in seconds, and
+  `undo`, `restart`, `hint`, and `detour`. Each note has a pitch, duration in seconds, and
   relative volume. Optional `offset` delays a note within the cue; `endNote` makes
   a pitch glide; `type` selects an oscillator waveform (sine by default).
 - `movementSound` selects feedback from an accepted move, keeping country identity

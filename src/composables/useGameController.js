@@ -105,6 +105,12 @@ export function useGameController () {
   const help = reactive(useAssistance(level, state, () => {
     assisted.value = true
     audio.play('hint')
+  }, () => {
+    if (!pageActive.value || awayPause.value || panel.value || dialogue.scene.value ||
+      game.loading.value || boardTransitioning.value || solved.value || failure.value ||
+      view.value !== 'puzzle' || activeCode.value !== route.params.code) return false
+
+    return audio.play('detour')
   }))
 
   // Keep the country code visible when neither a localized nor an English name is available.
@@ -194,10 +200,12 @@ export function useGameController () {
     dialogue.cancel()
     audio.stopEffects()
     minimumMoves.stop()
+    help.stopChecks()
 
     try {
       if (!await game.start(code)) return false
       minimumMoves.start()
+      help.beginChecks()
 
       // Reset discoveries and assistance only after the replacement board is ready.
       if (storyIndex(code)) {
@@ -281,7 +289,10 @@ ${error.name}: ${error.message}`
     // A cancelled direct link has no matching board to show at its current URL.
     if (view.value === 'puzzle' && route.params.code !== activeCode.value) router.replace({ name: 'home' })
 
-    if (view.value === 'puzzle' && route.params.code === activeCode.value) minimumMoves.resume()
+    if (view.value === 'puzzle' && route.params.code === activeCode.value) {
+      minimumMoves.resume()
+      help.resumeChecks()
+    }
 
     nextTick(() => {
       if (view.value === 'puzzle') focusBoard()
@@ -386,7 +397,7 @@ ${error.name}: ${error.message}`
     if (!pageActive.value || awayPause.value || panel.value) return
     if (boardTransitioning.value || dialogue.scene.value || storyFinished.value) return
 
-    if (game.undo()) {
+    if (game.historyCount.value && help.recover(game.undo)) {
       audio.play('undo')
       clearUndoneCheckpoint()
     }
@@ -399,7 +410,7 @@ ${error.name}: ${error.message}`
     if (!pageActive.value || awayPause.value || panel.value) return
     if (boardTransitioning.value || dialogue.scene.value || storyFinished.value) return
 
-    if (game.restart()) {
+    if (state.value.moves && help.recover(game.restart)) {
       audio.play('restart')
       clearUndoneCheckpoint()
     }
@@ -618,6 +629,7 @@ ${error.name}: ${error.message}`
 
     audio.stopEffects()
     game.freshAttempt()
+    help.beginChecks()
     updateRun(createRun(activeCode.value, speedrun.value))
     assisted.value = false
     revealed.value = []
@@ -650,6 +662,7 @@ ${error.name}: ${error.message}`
 
     if (route.name !== 'puzzle') {
       minimumMoves.stop()
+      help.stopChecks()
       dialogue.cancel()
       boardTransitioning.value = false
       return
@@ -670,6 +683,7 @@ ${error.name}: ${error.message}`
     // A guidance-only URL change must not restart the current puzzle or discard its history.
     if (activeCode.value === code) {
       minimumMoves.resume()
+      help.resumeChecks()
       if (pendingStory.value && pendingStory.value === code) {
         playAfterStory(code)
       }

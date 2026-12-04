@@ -3,17 +3,19 @@ import { isSolved, initialState, replay } from '../core/engine.js'
 import { isDefinitelyStuck } from '../core/solver.js'
 import { makeHintPlan, hintOverlay, advanceHintPlan } from '../core/hints.js'
 import { createHintCooldown } from '../core/hint-cooldown.js'
+import { createWalkingSearch } from '../core/walking-search.js'
+import { certifiedPushCost, createDetourFeedback } from '../core/push-detour.js'
 
-function signature (level, state) {
+function signature (level, state, search) {
   // Walking without moving a flag does not require another solvability search.
   // Keep flag identities as well as positions because each has its own destination.
   const levelId = level.id
   const flagPositions = state.boxes.map(box => `${box.id}:${box.position}`).join('|')
 
-  return `${levelId}|${flagPositions}`
+  return `${levelId}|${flagPositions}|${search(state, false).minimum}`
 }
 
-export function useAssistance (level, state, onAssisted) {
+export function useAssistance (level, state, onAssisted, onDetour = () => false) {
   const stage = ref(0)
   const plan = ref(null)
   const busy = ref(false)
@@ -33,6 +35,12 @@ export function useAssistance (level, state, onAssisted) {
   let checkDeadline = null
   let hintRevision = 0
   let checkRevision = 0
+  let checksEnabled = false
+  let walkingSearch = null
+  let pushCost = null
+  let detourRevision = 0
+  let recovering = false
+  const detour = createDetourFeedback(onDetour)
 
   function cancelHint () {
     // A queued worker reply may outlive termination. Invalidate its request first.
@@ -135,9 +143,38 @@ export function useAssistance (level, state, onAssisted) {
     }
   }
 
-  function checkSilently () {
+  function recover (action) {
+    // An undo of a restart can increase the counters, but is not a forward push.
+    // Also suppress a pending cue if recovery happens before its worker replies.
+    detourRevision++
+    recovering = true
+    try {
+      return action()
+    } finally {
+      recovering = false
+    }
+  }
+
+  function stopChecks () {
+    checksEnabled = false
     cancelCheck()
     warning.value = false
+    pushCost = null
+    walkingSearch = null
+    detour.reset()
+  }
+
+  function beginChecks () {
+    stopChecks()
+    checksEnabled = true
+    walkingSearch = createWalkingSearch(level.value, undefined, { reuseBuffers: true })
+    checkSilently()
+  }
+
+  function checkSilently (previousCost = null) {
+    cancelCheck()
+    warning.value = false
+    pushCost = null
 
     if (isSolved(level.value, state.value)) return
 
@@ -148,18 +185,24 @@ export function useAssistance (level, state, onAssisted) {
     }
 
     const revision = checkRevision
-    const current = signature(level.value, state.value)
+    const cueRevision = detourRevision
+    const current = signature(level.value, state.value, walkingSearch)
 
     try {
       checkWorker = new Worker(new URL('../core/hint.worker.js', import.meta.url), { type: 'module' })
       checkWorker.onmessage = ({ data }) => {
         if (revision !== checkRevision) return
-        if (current !== signature(level.value, state.value)) return
+        if (current !== signature(level.value, state.value, walkingSearch)) return
 
         warning.value = data.status === 'unsolvable'
+        pushCost = certifiedPushCost(data)
+        // Unknown/budget-limited positions cannot establish either a detour or solvability.
+        if (cueRevision === detourRevision) detour.consider(previousCost, pushCost, warning.value)
         cancelCheck()
       }
-      checkWorker.onerror = cancelCheck
+      checkWorker.onerror = () => {
+        if (revision === checkRevision) cancelCheck()
+      }
 
       // Background checks get less work and time than requested hints, and fail silently.
       checkWorker.postMessage({ level: level.value, state: state.value, budget: 5000 })
@@ -181,17 +224,20 @@ export function useAssistance (level, state, onAssisted) {
     else clearHint()
 
     if (nextLevel !== previousLevel) {
-      cancelCheck()
-      warning.value = false
-    } else if (signature(nextLevel, next) !== signature(previousLevel, previous)) {
-      checkSilently()
+      // The session publishes the new level before its new state. The controller starts
+      // the first check after both are ready, never against a half-replaced board.
+      stopChecks()
+    } else if (checksEnabled && next.boxes !== previous.boxes &&
+      signature(nextLevel, next, walkingSearch) !== signature(previousLevel, previous, walkingSearch)) {
+      const forwardPush = !recovering && next.moves === previous.moves + 1 && next.pushes === previous.pushes + 1
+      checkSilently(forwardPush ? pushCost : null)
     }
   }, { flush: 'sync' })
 
   onUnmounted(() => {
     cooldown.dispose()
     cancelHint()
-    cancelCheck()
+    stopChecks()
   })
 
   return {
@@ -203,6 +249,12 @@ export function useAssistance (level, state, onAssisted) {
     cooldownSeconds,
     request,
     clearHint,
+    beginChecks,
+    recover,
+    resumeChecks: () => {
+      if (!checksEnabled) beginChecks()
+    },
+    stopChecks,
     overlay: computed(() => hintOverlay(plan.value, stage.value, state.value))
   }
 }
