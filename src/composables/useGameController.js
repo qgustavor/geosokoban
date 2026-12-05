@@ -621,7 +621,13 @@ ${error.name}: ${error.message}`
   }
 
   function nextPuzzle () {
-    if (game.loading.value || boardTransitioning.value || dialogue.scene.value || !chapter.value || !solved.value) return
+    if (
+      game.loading.value ||
+      boardTransitioning.value ||
+      dialogue.scene.value ||
+      !chapter.value ||
+      !solved.value
+    ) return
 
     playAfterStory(level.value.id)
   }

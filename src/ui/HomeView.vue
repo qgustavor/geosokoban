@@ -147,7 +147,9 @@ function play () {
       />
       <div class="departure-footer">
         <button
-          v-if="mode === 'story' && hasStoryProgress && !(finished.size === STORY_COUNT && storyIndex(resumeCode) === 1)"
+          v-if="mode === 'story' && hasStoryProgress && !(
+            finished.size === STORY_COUNT && storyIndex(resumeCode) === 1
+          )"
           class="button secondary start-again"
           @click="$emit('startAgain')"
         >
