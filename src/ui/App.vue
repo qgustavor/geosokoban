@@ -227,6 +227,7 @@ provide(gameContext, app)
     gap: 10px;
     min-height: 78px;
     flex-wrap: wrap;
+    justify-content: center;
   }
 
   .brand-globe {
@@ -240,6 +241,7 @@ provide(gameContext, app)
 
   .header-tools {
     gap: var(--space-3);
+    margin-right: auto;
   }
 
   .prototype-badge {
