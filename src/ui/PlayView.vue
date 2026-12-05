@@ -377,7 +377,6 @@ onBeforeUnmount(() => {
     <LevelClear
       v-if="phase === 'clear'"
       :text="t('levelClear')"
-      :detail="minimumMoves ? t('minimumMoves') : ''"
       :reduced-motion="reducedMotion"
     />
     <OverlayDialog v-if="showVictory" :label="t(resultTitle)" @dismiss="victoryOpen = false">

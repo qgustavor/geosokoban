@@ -17,6 +17,10 @@ function frequency (note) {
   return 440 * (2 ** octavesFromA4)
 }
 
+function cueDuration (cue) {
+  return cue.reduce((end, note) => Math.max(end, (note.offset ?? 0) + note.duration), 0)
+}
+
 /** A single lazy context serves both channels. Audio is optional and must never block game input. */
 export function createAudioPlayer (initial) {
   let settings = audioSettings(initial)
@@ -31,7 +35,7 @@ export function createAudioPlayer (initial) {
   let timer = null
   let beat = 0
   let nextBeat = 0
-  let previewAt = null
+  let previewUntil = null
 
   const voices = new Set()
   const lastPlayed = new Map()
@@ -79,11 +83,11 @@ export function createAudioPlayer (initial) {
   function stopEffects () {
     stopVoices('effects')
     lastPlayed.clear()
-    previewAt = null
+    previewUntil = null
   }
 
   function cancelPreview () {
-    previewAt = null
+    previewUntil = null
     stopVoices('effects', voice => voice.cue === 'near-complete')
   }
 
@@ -298,35 +302,49 @@ export function createAudioPlayer (initial) {
   }
 
   function play (name) {
-    const complete = SOUND_CUES.complete
-    const cue = name === 'near-complete'
-      ? complete.slice(0, 2)
-      : Object.hasOwn(SOUND_CUES, name) ? SOUND_CUES[name] : null
+    const isComplete = name === 'complete'
+    const isPreview = name === 'near-complete'
+    const startCue = SOUND_CUES.completeStart
+    const endCue = SOUND_CUES.completeEnd
+    const cue = isPreview
+      ? startCue
+      : isComplete
+        ? (startCue && endCue ? endCue : null)
+        : Object.hasOwn(SOUND_CUES, name) ? SOUND_CUES[name] : null
+
     if (!cue || !allowed() || !wantsEffects() || context?.state !== 'running') return false
 
     const now = context.currentTime
-    if (name === 'near-complete' && previewAt !== null) return false
-    const interval = name === 'near-complete' ? 1.5 : name === 'blocked' ? 0.18 : 0.07
+    if (isPreview && previewUntil !== null) return false
+    const interval = isPreview ? 1.5 : name === 'blocked' ? 0.18 : 0.07
     if (now - (lastPlayed.get(name) ?? -Infinity) < interval) return false
 
     try {
-      // Keep the opening notes alive on a fast finish, and schedule the tail on the same audio clock.
-      if (name === 'complete' && previewAt !== null) {
-        const tail = complete.slice(2)
-        const offset = tail[0].offset ?? 0
-        const start = Math.max(now, previewAt + offset)
+      if (isComplete && previewUntil !== null) {
+        // Keep the opening notes alive on a fast finish, and schedule completeEnd as completeStart ends.
+        const start = Math.max(now, previewUntil)
         stopVoices('effects', voice => voice.cue !== 'near-complete')
-        previewAt = null
+        previewUntil = null
         lastPlayed.set(name, now)
-        for (const note of tail) tone('effects', start + (note.offset ?? 0) - offset, note, name)
+        for (const note of endCue) tone('effects', start + (note.offset ?? 0), note, name)
         return true
       }
 
       // Undo/restart cancels an obsolete preview; ordinary movement leaves it intact.
       if (['complete', 'undo', 'restart'].includes(name)) stopEffects()
-      if (name === 'near-complete') {
+
+      if (isComplete) {
+        // Fallback when winning without an active preview (e.g. after unmuting or returning from a hidden tab).
+        const splitAt = cueDuration(startCue)
+        lastPlayed.set(name, now)
+        for (const note of startCue) tone('effects', now + (note.offset ?? 0), note, name)
+        for (const note of endCue) tone('effects', now + splitAt + (note.offset ?? 0), note, name)
+        return true
+      }
+
+      if (isPreview) {
         stopVoices('effects')
-        previewAt = now
+        previewUntil = now + cueDuration(startCue)
       }
 
       lastPlayed.set(name, now)

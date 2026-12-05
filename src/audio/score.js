@@ -22,11 +22,27 @@ export const SOUND_CUES = {
     { note: 72, duration: 0.18, volume: 0.2 },
     { note: 79, offset: 0.12, duration: 0.32, volume: 0.18 }
   ],
-  complete: [
-    { note: 72, duration: 0.24, volume: 0.22 },
-    { note: 76, offset: 0.13, duration: 0.24, volume: 0.2 },
-    { note: 79, offset: 0.26, duration: 0.24, volume: 0.18 },
-    { note: 84, offset: 0.43, duration: 0.65, volume: 0.16 }
+  completeStart: [
+    // C major -> F major expectant build-up (0.90s total)
+    { note: 60, duration: 0.38, volume: 0.13, type: 'triangle' },
+    { note: 72, duration: 0.17, volume: 0.18 },
+    { note: 76, offset: 0.12, duration: 0.17, volume: 0.17 },
+    { note: 79, offset: 0.24, duration: 0.19, volume: 0.17 },
+    { note: 65, offset: 0.44, duration: 0.42, volume: 0.13, type: 'triangle' },
+    { note: 72, offset: 0.44, duration: 0.17, volume: 0.17 },
+    { note: 77, offset: 0.56, duration: 0.17, volume: 0.17 },
+    { note: 81, offset: 0.68, duration: 0.22, volume: 0.18 }
+  ],
+  completeEnd: [
+    // G major tension -> rolled C major resolution (starts at 0)
+    { note: 67, duration: 0.32, volume: 0.14, type: 'triangle' },
+    { note: 79, duration: 0.19, volume: 0.17 },
+    { note: 83, offset: 0.13, duration: 0.22, volume: 0.18 },
+    { note: 60, offset: 0.32, duration: 1.05, volume: 0.14, type: 'triangle' },
+    { note: 67, offset: 0.34, duration: 1.0, volume: 0.1 },
+    { note: 72, offset: 0.37, duration: 0.98, volume: 0.12 },
+    { note: 76, offset: 0.41, duration: 0.95, volume: 0.13 },
+    { note: 84, offset: 0.46, duration: 0.95, volume: 0.18 }
   ],
   detour: [{ note: 53, endNote: 49, duration: 0.25, volume: 0.15, type: 'triangle' }],
   deadlock: [
