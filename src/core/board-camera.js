@@ -3,6 +3,14 @@ import { boardViewport } from './presentation.js'
 const TILE = 40
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
 
+const DEFAULT_ZONE = { x: [0.30, 0.70], y: [0.30, 0.70] }
+const LOOK_AHEAD_ZONES = {
+  up: { x: [0.30, 0.70], y: [0.58, 0.85] },
+  down: { x: [0.30, 0.70], y: [0.15, 0.42] },
+  left: { x: [0.58, 0.85], y: [0.30, 0.70] },
+  right: { x: [0.15, 0.42], y: [0.30, 0.70] }
+}
+
 function cameraLimits (level, size) {
   const fit = boardViewport(level, size)
   const tilePixels = TILE * Math.max(1, size.width) / fit.width
@@ -60,15 +68,18 @@ export function transformCamera (level, size, camera, { from, to, scale }) {
   })
 }
 
-/** A dead zone avoids camera jitter; the next move always brings an off-screen player back. */
-export function followPlayer (level, size, camera, player) {
+/** A dead zone avoids camera jitter; look-ahead keeps the path in front of the player visible. */
+export function followPlayer (level, size, camera, player, lastDirection) {
   const viewport = cameraViewport(level, size, camera)
   const x = (player % level.width + 0.5) * TILE
   const y = (Math.floor(player / level.width) + 0.5) * TILE
-  const left = viewport.x + viewport.width * 0.22
-  const right = viewport.x + viewport.width * 0.78
-  const top = viewport.y + viewport.height * 0.22
-  const bottom = viewport.y + viewport.height * 0.78
+  const zone = LOOK_AHEAD_ZONES[lastDirection] ?? DEFAULT_ZONE
+
+  const left = viewport.x + viewport.width * zone.x[0]
+  const right = viewport.x + viewport.width * zone.x[1]
+  const top = viewport.y + viewport.height * zone.y[0]
+  const bottom = viewport.y + viewport.height * zone.y[1]
+
   return clampCamera(level, size, {
     ...camera,
     x: camera.x + x - clamp(x, left, right),

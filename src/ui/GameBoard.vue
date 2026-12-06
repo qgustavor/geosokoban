@@ -29,17 +29,70 @@ const stage = ref(null)
 // The initial size supplies a viewport before the first ResizeObserver notification.
 const size = ref({ width: 800, height: 800 })
 const camera = ref(initialCamera(props.level, size.value, props.state.player))
+let cameraTarget = camera.value
+let cameraFrame = 0
 let measured = false
 let resizeObserver
+
+function cancelCameraTween () {
+  if (!cameraFrame) return
+  cancelAnimationFrame(cameraFrame)
+  cameraFrame = 0
+}
+
+function setCameraNow (next) {
+  cancelCameraTween()
+  cameraTarget = next
+  camera.value = next
+}
+
+function prefersReducedMotion () {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    board.value?.closest('.reduced-motion') != null
+}
+
+function tweenCameraTo (next) {
+  cameraTarget = next
+  if (
+    prefersReducedMotion() ||
+    (Math.abs(next.x - camera.value.x) < 0.01 && Math.abs(next.y - camera.value.y) < 0.01)
+  ) {
+    setCameraNow(next)
+    return
+  }
+
+  cancelCameraTween()
+  const from = camera.value
+  const start = performance.now()
+  const duration = 160
+
+  const step = now => {
+    const progress = Math.min(1, (now - start) / duration)
+    const eased = 1 - (1 - progress) ** 3
+    camera.value = {
+      ...next,
+      x: from.x + (next.x - from.x) * eased,
+      y: from.y + (next.y - from.y) * eased
+    }
+    if (progress < 1) {
+      cameraFrame = requestAnimationFrame(step)
+    } else {
+      cameraFrame = 0
+      camera.value = next
+    }
+  }
+
+  cameraFrame = requestAnimationFrame(step)
+}
 
 onMounted(() => {
   resizeObserver = new ResizeObserver(([entry]) => {
     if (!entry.contentRect.width || !entry.contentRect.height) return
     resetInput()
     size.value = { width: entry.contentRect.width, height: entry.contentRect.height }
-    camera.value = measured
-      ? clampCamera(props.level, size.value, camera.value)
-      : initialCamera(props.level, size.value, props.state.player)
+    setCameraNow(measured
+      ? clampCamera(props.level, size.value, cameraTarget)
+      : initialCamera(props.level, size.value, props.state.player))
     measured = true
   })
   resizeObserver.observe(stage.value)
@@ -48,6 +101,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  cancelCameraTween()
   resizeObserver?.disconnect()
   window.removeEventListener('blur', resetInput)
   document.removeEventListener('visibilitychange', resetInput)
@@ -55,7 +109,7 @@ onBeforeUnmount(() => {
 })
 
 watch(() => props.state.player, player => {
-  camera.value = followPlayer(props.level, size.value, camera.value, player)
+  tweenCameraTo(followPlayer(props.level, size.value, cameraTarget, player, props.state.lastDirection))
 })
 
 const viewport = computed(() => cameraViewport(props.level, size.value, camera.value))
@@ -66,12 +120,12 @@ const viewBox = computed(() => {
 
 function toggleOverview () {
   resetInput()
-  camera.value = camera.value.zoom > 1.01
+  setCameraNow(camera.value.zoom > 1.01
     ? initialCamera(props.level, size.value, props.state.player, false)
     : clampCamera(props.level, size.value, {
       ...initialCamera(props.level, size.value, props.state.player),
       zoom: Math.max(2, initialCamera(props.level, size.value, props.state.player).zoom)
-    })
+    }))
   board.value.focus({ preventScroll: true })
 }
 
@@ -92,10 +146,11 @@ let pinchOrigin = null
 let pinchRevision = -1
 const input = createBoardInput(direction => emit('step', direction), change => {
   if (change.gesture !== pinchRevision) {
+    cancelCameraTween()
     pinchOrigin = camera.value
     pinchRevision = change.gesture
   }
-  camera.value = transformCamera(props.level, size.value, pinchOrigin, change)
+  setCameraNow(transformCamera(props.level, size.value, pinchOrigin, change))
 })
 
 function point (event) {
@@ -176,7 +231,7 @@ function wheel (event) {
   const change = event.ctrlKey
     ? { from, to: from, scale: Math.exp(-Math.max(-200, Math.min(200, event.deltaY * pixels)) * 0.01) }
     : { from, to: { x: from.x - event.deltaX * pixels, y: from.y - event.deltaY * pixels }, scale: 1 }
-  camera.value = transformCamera(props.level, size.value, camera.value, change)
+  setCameraNow(transformCamera(props.level, size.value, camera.value, change))
 }
 
 const regions = computed(() => outlinesForLevel(props.level))

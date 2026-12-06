@@ -18,7 +18,13 @@ export function neighbor (level, position, direction) {
 
 export function initialState (level) {
   // State owns its flags so a play session cannot mutate the reusable level definition.
-  return { player: level.player, boxes: level.boxes.map(box => ({ ...box })), moves: 0, pushes: 0 }
+  return {
+    player: level.player,
+    boxes: level.boxes.map(box => ({ ...box })),
+    moves: 0,
+    pushes: 0,
+    lastDirection: null
+  }
 }
 
 export function walkable (level) {
@@ -51,7 +57,8 @@ export function move (level, state, direction, floor = walkable(level)) {
     player: next,
     boxes,
     moves: state.moves + 1,
-    pushes: state.pushes + Number(isPush)
+    pushes: state.pushes + Number(isPush),
+    lastDirection: direction
   }
 }
 
