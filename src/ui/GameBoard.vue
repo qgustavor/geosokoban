@@ -780,14 +780,4 @@ defineExpose({
     opacity: 0;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .tile-underface {
-    display: none;
-  }
-}
-
-:global(.reduced-motion) .tile-underface {
-  display: none;
-}
 </style>
